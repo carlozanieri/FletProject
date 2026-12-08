@@ -11,7 +11,7 @@ PAYPAL_CLIENT_SECRET = "EB2Sksvbt0z4gU0ZR6MFjxzcWQFk92Qp7jYNBywcndPlTqg-xVoPHVwE
 PAYPAL_MODE = "live"
 
 # Database (opzionale, ma più sicuro)
-DATABASE_URL = "postgresql://postgres:treX39@stefanocatani.it:5432/incanto"
+DATABASE_URL = "postgresql://postgres:treX39@stefanocatani.it:5432/stefanocatani"
 
 # api/app_secrets.py
 # ... (credenziali esistenti)
