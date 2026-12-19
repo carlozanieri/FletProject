@@ -22,6 +22,8 @@ async def main(page: ft.Page):
     page.padding = 20
     page.scroll = ft.ScrollMode.AUTO
     prefs = ft.SharedPreferences()
+    page.bgcolor = "#C72C05"
+    
 
     state = {
         "category_slug": "", "material": "", "finish": "",

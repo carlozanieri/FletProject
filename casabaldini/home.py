@@ -55,7 +55,7 @@ async def build_home(page: ft.Page) -> ft.Column:
             #ft.Text("a pochi Km. da Firenze", size=16, color="white", text_align=ft.TextAlign.CENTER),
             ft.Text(
                 "___________________________________________________",
-                size=15, color="white", text_align=ft.TextAlign.CENTER,
+                size=15, color="red", text_align=ft.TextAlign.CENTER,
             ),
             ft.Text(
                 "Per informazioni e prenotazioni telefona al +39 3207060411",

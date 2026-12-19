@@ -227,3 +227,8 @@ incantopipe/api/app_secrets.py
 incantopipe/api/paypal_credentials.py
 # Streamlit
 .streamlit/secrets.toml
+
+.env
+__pycache__/
+*.pyc
+.pgdata/

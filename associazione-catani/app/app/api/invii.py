@@ -1,0 +1,27 @@
+# app/api/invii.py
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.deps import get_db, get_current_user
+from app.db.models import Utente, Invio
+
+router = APIRouter(prefix="/api/invii", tags=["invii"])
+
+
+class InvioIn(BaseModel):
+    titolo: str
+    contenuto: str
+
+
+@router.post("")
+async def crea_invio(
+    data: InvioIn,
+    utente: Utente = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    invio = Invio(utente_id=utente.id, titolo=data.titolo, contenuto=data.contenuto)
+    db.add(invio)
+    await db.commit()
+    await db.refresh(invio)
+    return {"id": invio.id, "stato": invio.stato}
