@@ -11,12 +11,15 @@ router = APIRouter(prefix="/api/moderazione", tags=["moderazione"])
 
 @router.get("/bozze")
 async def lista_bozze(
-    _: Utente = Depends(get_moderatore),
+    mod: Utente = Depends(get_moderatore),
     db: AsyncSession = Depends(get_db),
 ):
-    # Solo contenuto e id: nessun utente_id, nessun data_invio
     res = await db.execute(
-        select(Invio.id, Invio.titolo, Invio.contenuto).where(Invio.stato == "in_attesa")
+        select(Invio.id, Invio.titolo, Invio.contenuto).where(
+            Invio.istituto_id == mod.istituto_id,
+            Invio.classe_id == mod.classe_id,
+            Invio.stato == "in_attesa",
+        )
     )
     return [{"id": r.id, "titolo": r.titolo, "contenuto": r.contenuto} for r in res]
 
@@ -24,28 +27,50 @@ async def lista_bozze(
 @router.post("/{invio_id}/approva")
 async def approva(
     invio_id: int,
-    _: Utente = Depends(get_moderatore),
+    mod: Utente = Depends(get_moderatore),
     db: AsyncSession = Depends(get_db),
 ):
-    invio = await db.get(Invio, invio_id)
-    if not invio or invio.stato != "in_attesa":
+    res = await db.execute(
+        select(Invio).where(
+            Invio.istituto_id == mod.istituto_id,
+            Invio.classe_id == mod.classe_id,
+            Invio.id == invio_id,
+            Invio.stato == "in_attesa",
+        )
+    )
+    invio = res.scalar_one_or_none()
+    if not invio:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Bozza non trovata")
-    articolo = Articolo(titolo=invio.titolo, contenuto=invio.contenuto, pubblicato=True)
+    articolo = Articolo(
+        istituto_id=invio.istituto_id,
+        classe_id=invio.classe_id,
+        titolo=invio.titolo,
+        contenuto=invio.contenuto,
+        pubblicato=True,
+    )
     db.add(articolo)
-    await db.delete(invio)          # la bozza sparisce: nessuna traccia residua
+    await db.delete(invio)
     await db.commit()
     await db.refresh(articolo)
-    return {"articolo_id": articolo.id}
+    return {"istituto_id": articolo.istituto_id, "classe_id": articolo.classe_id, "id": articolo.id}
 
 
 @router.post("/{invio_id}/rifiuta")
 async def rifiuta(
     invio_id: int,
-    _: Utente = Depends(get_moderatore),
+    mod: Utente = Depends(get_moderatore),
     db: AsyncSession = Depends(get_db),
 ):
-    invio = await db.get(Invio, invio_id)
-    if not invio or invio.stato != "in_attesa":
+    res = await db.execute(
+        select(Invio).where(
+            Invio.istituto_id == mod.istituto_id,
+            Invio.classe_id == mod.classe_id,
+            Invio.id == invio_id,
+            Invio.stato == "in_attesa",
+        )
+    )
+    invio = res.scalar_one_or_none()
+    if not invio:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Bozza non trovata")
     await db.delete(invio)
     await db.commit()

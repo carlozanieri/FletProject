@@ -20,8 +20,19 @@ async def crea_invio(
     utente: Utente = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    invio = Invio(utente_id=utente.id, titolo=data.titolo, contenuto=data.contenuto)
+    invio = Invio(
+        istituto_id=utente.istituto_id,
+        classe_id=utente.classe_id,
+        utente_id=utente.id,
+        titolo=data.titolo,
+        contenuto=data.contenuto,
+    )
     db.add(invio)
     await db.commit()
     await db.refresh(invio)
-    return {"id": invio.id, "stato": invio.stato}
+    return {
+        "istituto_id": invio.istituto_id,
+        "classe_id": invio.classe_id,
+        "id": invio.id,
+        "stato": invio.stato,
+    }

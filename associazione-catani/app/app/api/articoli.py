@@ -10,10 +10,18 @@ router = APIRouter(prefix="/api/articoli", tags=["articoli"])
 
 
 @router.get("")
-async def lista_articoli(db: AsyncSession = Depends(get_db)):
+async def lista_articoli(
+    istituto_id: str,
+    classe_id: str,
+    db: AsyncSession = Depends(get_db),
+):
     res = await db.execute(
         select(Articolo.id, Articolo.titolo, Articolo.contenuto, Articolo.created_at)
-        .where(Articolo.pubblicato.is_(True))
+        .where(
+            Articolo.istituto_id == istituto_id,
+            Articolo.classe_id == classe_id,
+            Articolo.pubblicato.is_(True),
+        )
         .order_by(Articolo.created_at.desc())
     )
     return [

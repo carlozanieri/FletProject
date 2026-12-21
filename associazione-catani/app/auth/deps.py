@@ -13,11 +13,18 @@ async def get_db() -> AsyncSession:
 
 
 async def get_current_user(request: Request, db: AsyncSession = Depends(get_db)) -> Utente:
-    """Legge l'id utente dalla sessione server-side (cookie HttpOnly)."""
-    uid = request.session.get("uid")
-    if not uid:
+    dati = request.session.get("utente")
+    if not dati:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Non autenticato")
-    utente = await db.get(Utente, uid)
+    istituto_id, classe_id, uid = dati["istituto_id"], dati["classe_id"], dati["id"]
+    res = await db.execute(
+        select(Utente).where(
+            Utente.istituto_id == istituto_id,
+            Utente.classe_id == classe_id,
+            Utente.id == uid,
+        )
+    )
+    utente = res.scalar_one_or_none()
     if not utente or not utente.attivo:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Utente non valido")
     return utente
