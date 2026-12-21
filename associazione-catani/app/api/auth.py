@@ -14,6 +14,8 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 class LoginIn(BaseModel):
     username: str
     password: str
+    istituto_id: str
+    classe_id: str
 
 
 @router.post("/login")
