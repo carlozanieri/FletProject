@@ -36,4 +36,10 @@ async def logout(request: Request):
 
 @router.get("/me")
 async def me(utente: Utente = Depends(get_current_user)):
-    return {"id": utente.id, "username": utente.username, "ruolo": utente.ruolo}
+    return {
+        "id": utente.id,
+        "username": utente.username,
+        "ruolo": utente.ruolo,
+        "istituto_id": utente.istituto_id,
+        "classe_id": utente.classe_id,
+    }
