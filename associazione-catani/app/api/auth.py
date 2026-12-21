@@ -22,9 +22,11 @@ async def login(data: LoginIn, request: Request, db: AsyncSession = Depends(get_
     utente = res.scalar_one_or_none()
     if not utente or not verify_password(data.password, utente.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Credenziali non valide")
-    request.session["uid"] = utente.id
-    return {"ok": True, "ruolo": utente.ruolo}
-
+    request.session["utente"] = {
+    "istituto_id": utente.istituto_id,
+    "classe_id": utente.classe_id,
+    "id": utente.id,
+}
 
 @router.post("/logout")
 async def logout(request: Request):
