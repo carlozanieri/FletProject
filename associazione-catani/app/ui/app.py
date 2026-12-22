@@ -1,16 +1,124 @@
 # app/ui/app.py
 import flet as ft
 
+from app.ui.services.api_client import APIClient
+from app.ui.views.home import build_home
+from app.ui.views.blog import build_blog
+from app.ui.views.tutorial import build_tutorial
+from app.ui.views.login import build_login_dialog
+
+API_BASE = "http://127.0.0.1:8000"
+
+SLOGAN = (
+    "Immaginiamo, per un attimo, come sarebbe il mondo se all'amore per il denaro "
+    "sostituissimo l'amore per lo studio, per la conoscenza e per la coscienza."
+)
+
 
 async def main(page: ft.Page):
     page.title = "Associazione Stefano Catani"
+
+    api = APIClient(API_BASE)
+    page.data["api"] = api
+    page.data["utente"] = await api.me()  # None se non loggato
+
+    # Contenitore del contenuto delle tab (ricostruito al login/logout)
+    tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
+
+    def aggiorna_header():
+        utente = page.data.get("utente")
+        if utente:
+            header_controls = [
+                ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
+                ft.TextButton("Logout", on_click=handle_logout),
+            ]
+        else:
+            header_controls = [
+                ft.TextButton("Accedi", on_click=handle_accedi),
+            ]
+        header.controls = header_controls
+        page.update()
+
+    async def ricostruisci_tabs():
+        utente = page.data.get("utente")
+        # Per articoli/tutorial pubblici servono istituto e classe: se loggato li ha,
+        # altrimenti usiamo i default della scuola di Barberino.
+        ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
+        cls = utente["classe_id"] if utente else "3A"
+
+        tabs = ft.Tabs(
+            selected_index=0,
+            length=3,
+            expand=True,
+            content=ft.Column(
+                expand=True,
+                controls=[
+                    ft.TabBar(
+                        tabs=[
+                            ft.Tab(label="Home"),
+                            ft.Tab(label="Blog"),
+                            ft.Tab(label="Tutorial"),
+                        ]
+                    ),
+                    ft.TabBarView(
+                        expand=True,
+                        controls=[
+                            ft.Container(content=build_home(), padding=12),
+                            ft.Container(
+                                content=await build_blog(api, ist, cls),
+                                padding=12,
+                            ),
+                            ft.Container(
+                                content=await build_tutorial(api, ist, cls),
+                                padding=12,
+                            ),
+                        ],
+                    ),
+                ],
+            ),
+        )
+        tabs_area.controls = [tabs]
+        page.update()
+
+    async def handle_accedi(e):
+        await page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
+
+    async def handle_login_success():
+        page.data["utente"] = await api.me()
+        aggiorna_header()
+        await ricostruisci_tabs()
+
+    async def handle_logout(e):
+        await api.logout()
+        page.data["utente"] = None
+        aggiorna_header()
+        await ricostruisci_tabs()
+
+    header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
+
     page.add(
-        ft.Text(
-            "Immaginiamo, per un attimo, come sarebbe il mondo se all'amore per il denaro "
-            "sostituissimo l'amore per lo studio, per la conoscenza e per la coscienza.",
-            italic=True,
+        ft.Column(
+            expand=True,
+            controls=[
+                ft.Container(
+                    content=ft.Column(
+                        controls=[
+                            ft.Text("Associazione Stefano Catani", size=22, weight=ft.FontWeight.BOLD),
+                            ft.Text(SLOGAN, italic=True, size=13),
+                        ],
+                        spacing=4,
+                    ),
+                    padding=12,
+                ),
+                header,
+                ft.Divider(),
+                tabs_area,
+            ],
         )
     )
+
+    aggiorna_header()
+    await ricostruisci_tabs()
 
 
 if __name__ == "__main__":

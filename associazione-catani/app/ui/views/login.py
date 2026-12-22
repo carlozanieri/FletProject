@@ -3,7 +3,7 @@ import flet as ft
 from app.ui.services.api_client import APIClient
 
 
-def build_login(page: ft.Page, api: APIClient, on_success) -> ft.Control:
+def build_login_dialog(page: ft.Page, api: APIClient, on_success) -> ft.AlertDialog:
     istituto = ft.TextField(label="Codice istituto", value="FI-BARBERINO-1")
     classe = ft.TextField(label="Classe", value="3A")
     username = ft.TextField(label="Username")
@@ -16,20 +16,25 @@ def build_login(page: ft.Page, api: APIClient, on_success) -> ft.Control:
             await api.login(
                 username.value, password.value, istituto.value, classe.value
             )
+            page.pop_dialog()
             await on_success()
         except Exception as ex:
             errore.value = f"Login fallito: {ex}"
         page.update()
 
-    return ft.Column(
-        controls=[
-            ft.Text("Accedi", size=20, weight=ft.FontWeight.BOLD),
-            istituto,
-            classe,
-            username,
-            password,
+    def handle_annulla(e):
+        page.pop_dialog()
+
+    return ft.AlertDialog(
+        modal=True,
+        title=ft.Text("Accedi"),
+        content=ft.Column(
+            controls=[istituto, classe, username, password, errore],
+            tight=True,
+            spacing=10,
+        ),
+        actions=[
+            ft.TextButton("Annulla", on_click=handle_annulla),
             ft.ElevatedButton("Entra", on_click=handle_login),
-            errore,
         ],
-        spacing=10,
     )

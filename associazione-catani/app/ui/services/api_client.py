@@ -3,8 +3,6 @@ import httpx
 
 
 class APIClient:
-    """Client HTTP per sessione Flet. Il cookie jar persiste tra le chiamate."""
-
     def __init__(self, base_url: str):
         self.base_url = base_url.rstrip("/")
         self._client = httpx.AsyncClient(

@@ -3,8 +3,11 @@ import flet as ft
 from app.ui.services.api_client import APIClient
 
 
-async def build_tutorial(page: ft.Page, api: APIClient, istituto_id: str, classe_id: str) -> ft.Control:
-    tutorial = await api.get_tutorial(istituto_id, classe_id)
+async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft.Control:
+    try:
+        tutorial = await api.get_tutorial(istituto_id, classe_id)
+    except Exception as ex:
+        return ft.Text(f"Errore nel caricamento dei tutorial: {ex}", color=ft.Colors.RED)
 
     if not tutorial:
         return ft.Text("Nessun tutorial disponibile per questa classe.", italic=True)
@@ -26,4 +29,4 @@ async def build_tutorial(page: ft.Page, api: APIClient, istituto_id: str, classe
                 )
             )
         )
-    return ft.Column(controls=controls, spacing=10, scroll=ft.ScrollMode.AUTO)
+    return ft.Column(controls=controls, spacing=10)
