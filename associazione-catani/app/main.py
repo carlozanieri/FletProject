@@ -11,10 +11,11 @@ from app.api import auth, invii, moderazione, articoli, tutorial
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # In sviluppo: crea le tabelle. In produzione usarai Alembic.
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+    await flet_fastapi.app_manager.start()   # <-- questa riga
     yield
+    await flet_fastapi.app_manager.shutdown() # <-- e questa
 
 
 app = FastAPI(lifespan=lifespan)
@@ -38,3 +39,5 @@ app.include_router(tutorial.router)
 @app.get("/health")
 async def health():
     return {"ok": True}
+
+app.mount("/", flet_fastapi.app(flet_main))
