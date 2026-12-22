@@ -93,7 +93,7 @@ async def main(page: ft.Page):
         page.update()
 
     async def handle_accedi(e):
-        await page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
+         page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
 
     async def handle_login_success():
         page.data["utente"] = await api.me()
