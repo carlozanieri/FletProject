@@ -16,35 +16,53 @@ SLOGAN = (
 
 
 async def main(page: ft.Page):
+    print("DEBUG: main() iniziato")
     page.title = "Associazione Stefano Catani"
+    page.data = {}  # FONDAMENTALE in Flet 1.x: page.data parte da None
 
     api = APIClient(API_BASE)
     page.data["api"] = api
-    page.data["utente"] = await api.me()  # None se non loggato
 
-    # Contenitore del contenuto delle tab (ricostruito al login/logout)
+    print("DEBUG: prima di api.me()")
+    try:
+        page.data["utente"] = await api.me()
+        print(f"DEBUG: api.me() -> {page.data['utente']}")
+    except Exception as ex:
+        print(f"DEBUG: api.me() errore: {ex}")
+        page.data["utente"] = None
+
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
     def aggiorna_header():
         utente = page.data.get("utente")
         if utente:
-            header_controls = [
+            header.controls = [
                 ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
                 ft.TextButton("Logout", on_click=handle_logout),
             ]
         else:
-            header_controls = [
+            header.controls = [
                 ft.TextButton("Accedi", on_click=handle_accedi),
             ]
-        header.controls = header_controls
         page.update()
 
     async def ricostruisci_tabs():
+        print("DEBUG: ricostruisci_tabs() iniziato")
         utente = page.data.get("utente")
-        # Per articoli/tutorial pubblici servono istituto e classe: se loggato li ha,
-        # altrimenti usiamo i default della scuola di Barberino.
         ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
         cls = utente["classe_id"] if utente else "3A"
+
+        try:
+            blog_content = await build_blog(api, ist, cls)
+        except Exception as ex:
+            print(f"DEBUG: build_blog errore: {ex}")
+            blog_content = ft.Text(f"Errore blog: {ex}", color=ft.Colors.RED)
+
+        try:
+            tutorial_content = await build_tutorial(api, ist, cls)
+        except Exception as ex:
+            print(f"DEBUG: build_tutorial errore: {ex}")
+            tutorial_content = ft.Text(f"Errore tutorial: {ex}", color=ft.Colors.RED)
 
         tabs = ft.Tabs(
             selected_index=0,
@@ -64,14 +82,8 @@ async def main(page: ft.Page):
                         expand=True,
                         controls=[
                             ft.Container(content=build_home(), padding=12),
-                            ft.Container(
-                                content=await build_blog(api, ist, cls),
-                                padding=12,
-                            ),
-                            ft.Container(
-                                content=await build_tutorial(api, ist, cls),
-                                padding=12,
-                            ),
+                            ft.Container(content=blog_content, padding=12),
+                            ft.Container(content=tutorial_content, padding=12),
                         ],
                     ),
                 ],
@@ -96,6 +108,7 @@ async def main(page: ft.Page):
 
     header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
 
+    print("DEBUG: prima di page.add()")
     page.add(
         ft.Column(
             expand=True,
@@ -116,9 +129,12 @@ async def main(page: ft.Page):
             ],
         )
     )
+    print("DEBUG: dopo page.add()")
 
     aggiorna_header()
+    print("DEBUG: prima di ricostruisci_tabs() finale")
     await ricostruisci_tabs()
+    print("DEBUG: main() completato")
 
 
 if __name__ == "__main__":
