@@ -8,3 +8,4 @@ python-multipart==0.0.*
 itsdangerous==2.2.*
 flet
 flet_web
+app.ui.app
