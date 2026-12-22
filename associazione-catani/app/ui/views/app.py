@@ -14,8 +14,12 @@ async def main(page: ft.Page):
     page.title = "Associazione Stefano Catani"
 
     api = APIClient(API_BASE)
-    page.data["api"] = api
-    page.data["utente"] = None
+    # Scrivere
+page.session.store.set("api", api)  # oggetti non serializzabili? verifica
+page.session.store.set("utente", utente_dict)
+
+# Leggere
+utente = page.session.store.get("utente")
 
     contenuto = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
