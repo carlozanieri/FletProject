@@ -35,6 +35,6 @@ def build_login_dialog(page: ft.Page, api: APIClient, on_success) -> ft.AlertDia
         ),
         actions=[
             ft.TextButton("Annulla", on_click=handle_annulla),
-            ft.ElevatedButton("Entra", on_click=handle_login),
+            ft.Button("Entra", on_click=handle_login),
         ],
     )
