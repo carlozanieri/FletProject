@@ -19,6 +19,7 @@ def build_login_dialog(page: ft.Page, api: APIClient, on_success) -> ft.AlertDia
             page.pop_dialog()
             await on_success()
         except Exception as ex:
+            print(f"DEBUG LOGIN ERRORE: {ex}")
             errore.value = f"Login fallito: {ex}"
         page.update()
 
