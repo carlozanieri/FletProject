@@ -73,6 +73,52 @@ async def main(page: ft.Page):
     async def handle_accedi(e):
          page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
 
+        async def ricostruisci_tabs():
+        print("DEBUG: ricostruisci_tabs() iniziato")
+        utente = page.data.get("utente")
+        ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
+        cls = utente["classe_id"] if utente else "3A"
+
+        try:
+            blog_content = await build_blog(api, ist, cls)
+        except Exception as ex:
+            print(f"DEBUG: build_blog errore: {ex}")
+            blog_content = ft.Text(f"Errore blog: {ex}", color=ft.Colors.RED)
+
+        try:
+            tutorial_content = await build_tutorial(api, ist, cls)
+        except Exception as ex:
+            print(f"DEBUG: build_tutorial errore: {ex}")
+            tutorial_content = ft.Text(f"Errore tutorial: {ex}", color=ft.Colors.RED)
+
+        tabs = ft.Tabs(
+            selected_index=0,
+            length=3,
+            expand=True,
+            content=ft.Column(
+                expand=True,
+                controls=[
+                    ft.TabBar(
+                        tabs=[
+                            ft.Tab(label="Home"),
+                            ft.Tab(label="Blog"),
+                            ft.Tab(label="Tutorial"),
+                        ]
+                    ),
+                    ft.TabBarView(
+                        expand=True,
+                        controls=[
+                            ft.Container(content=build_home(), padding=12),
+                            ft.Container(content=blog_content, padding=12),
+                            ft.Container(content=tutorial_content, padding=12),
+                        ],
+                    ),
+                ],
+            ),
+        )
+        tabs_area.controls = [tabs]
+        page.update()
+
     async def handle_login_success():
         page.data["utente"] = await api.me()
         aggiorna_header()
