@@ -71,9 +71,9 @@ async def main(page: ft.Page):
         page.update()
 
     async def handle_accedi(e):
-         page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
+        page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
 
-        async def ricostruisci_tabs():
+    async def ricostruisci_tabs():
         print("DEBUG: ricostruisci_tabs() iniziato")
         utente = page.data.get("utente")
         ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
