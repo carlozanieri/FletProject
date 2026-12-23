@@ -35,28 +35,28 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
-    def aggiorna_header():
-        utente = page.data.get("utente")
-        if utente:
-            voci = []
-            if utente["ruolo"] in ("moderatore", "admin"):
-                voci.append(
-                    ft.PopupMenuItem(
-                        content="Moderazione",
-                        on_click=handle_moderazione,
-                    )
-                )
+def aggiorna_header():
+     utente = page.data.get("utente")
+    if utente:
+        voci = []
+    if utente["ruolo"] in ("moderatore", "admin"):
             voci.append(
                 ft.PopupMenuItem(
-                    content="Scrivi bozza",
-                    on_click=handle_scrivi,
+                    content="Moderazione",
+                    on_click=handle_moderazione,
                 )
+                )
+    voci.append(
+            ft.PopupMenuItem(
+                content="Scrivi bozza",
+                on_click=handle_scrivi,
             )
-            voci.append(
-                ft.PopupMenuItem(
-                    content="Logout",
-                    on_click=handle_logout,
-                )
+            )
+        voci.append(
+            ft.PopupMenuItem(
+                content="Logout",
+                on_click=handle_logout,
+            )
             )
             header.controls = [
                 ft.PopupMenuButton(
