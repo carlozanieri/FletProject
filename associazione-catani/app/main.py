@@ -18,6 +18,25 @@ async def lifespan(app: FastAPI):
     yield
     await flet_fastapi.app_manager.shutdown()
 
+    async def handle_scrivi(e):
+        page.show_dialog(build_scrivi_dialog(page, api, on_success=ricarica_dopo_invio))
+
+    async def ricarica_dopo_invio():
+        # Dopo l'invio di una bozza, non serve ricaricare nulla di visibile:
+        # la bozza va in moderazione. Mostriamo solo un messaggio.
+        page.show_dialog(
+            ft.AlertDialog(
+                title=ft.Text("Bozza inviata"),
+                content=ft.Text("La tua bozza è in attesa di moderazione."),
+                actions=[ft.TextButton("OK", on_click=lambda e: page.pop_dialog())],
+            )
+        )
+
+    async def handle_moderazione(e):
+        page.show_dialog(build_moderazione_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione))
+
+    async def ricarica_tabs_dopo_approvazione():
+        await ricostruisci_tabs()
 
 app = FastAPI(lifespan=lifespan)
 

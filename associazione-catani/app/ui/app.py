@@ -6,6 +6,8 @@ from app.ui.views.home import build_home
 from app.ui.views.blog import build_blog
 from app.ui.views.tutorial import build_tutorial
 from app.ui.views.login import build_login_dialog
+from app.ui.views.scrivi import build_scrivi_dialog
+from app.ui.views.moderazione import build_moderazione_dialog
 
 API_BASE = "http://127.0.0.1:8000"
 
@@ -33,12 +35,34 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
-    def aggiorna_header():
+        def aggiorna_header():
         utente = page.data.get("utente")
         if utente:
+            voci = []
+            if utente["ruolo"] in ("moderatore", "admin"):
+                voci.append(
+                    ft.PopupMenuItem(
+                        content="Moderazione",
+                        on_click=handle_moderazione,
+                    )
+                )
+            voci.append(
+                ft.PopupMenuItem(
+                    content="Scrivi bozza",
+                    on_click=handle_scrivi,
+                )
+            )
+            voci.append(
+                ft.PopupMenuItem(
+                    content="Logout",
+                    on_click=handle_logout,
+                )
+            )
             header.controls = [
-                ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
-                ft.TextButton("Logout", on_click=handle_logout),
+                ft.PopupMenuButton(
+                    content=ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
+                    items=voci,
+                ),
             ]
         else:
             header.controls = [
