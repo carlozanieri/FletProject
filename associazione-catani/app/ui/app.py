@@ -35,7 +35,7 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
-        def aggiorna_header():
+    def aggiorna_header():
         utente = page.data.get("utente")
         if utente:
             voci = []
