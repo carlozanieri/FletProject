@@ -1,0 +1,131 @@
+# app/ui/app.py
+import flet as ft
+
+from app.ui.services.api_client import APIClient
+from app.ui.views.home import build_home
+from app.ui.views.blog import build_blog
+from app.ui.views.tutorial import build_tutorial
+from app.ui.views.login import build_login_dialog
+
+API_BASE = "http://127.0.0.1:8000"
+
+SLOGAN = (
+    "Immaginiamo, per un attimo, come sarebbe il mondo se all'amore per il denaro "
+    "sostituissimo l'amore per lo studio, per la conoscenza e per la coscienza."
+)
+
+
+async def main(page: ft.Page):
+    page.title = "Associazione Stefano Catani"
+    page.data = {}  # <-- FONDAMENTALE in Flet 1.x
+
+    api = APIClient(API_BASE)
+    page.data["api"] = api
+
+    try:
+        page.data["utente"] = await api.me()
+    except Exception as ex:
+        print(f"Errore in api.me(): {ex}")
+        page.data["utente"] = None
+
+    tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
+
+    def aggiorna_header():
+        utente = page.data.get("utente")
+        if utente:
+            header.controls = [
+                ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
+                ft.TextButton("Logout", on_click=handle_logout),
+            ]
+        else:
+            header.controls = [
+                ft.TextButton("Accedi", on_click=handle_accedi),
+            ]
+        page.update()
+
+    async def ricostruisci_tabs():
+        utente = page.data.get("utente")
+        ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
+        cls = utente["classe_id"] if utente else "3A"
+
+        try:
+            blog_content = await build_blog(api, ist, cls)
+        except Exception as ex:
+            blog_content = ft.Text(f"Errore blog: {ex}", color=ft.Colors.RED)
+
+        try:
+            tutorial_content = await build_tutorial(api, ist, cls)
+        except Exception as ex:
+            tutorial_content = ft.Text(f"Errore tutorial: {ex}", color=ft.Colors.RED)
+
+        tabs = ft.Tabs(
+            selected_index=0,
+            length=3,
+            expand=True,
+            content=ft.Column(
+                expand=True,
+                controls=[
+                    ft.TabBar(
+                        tabs=[
+                            ft.Tab(label="Home"),
+                            ft.Tab(label="Blog"),
+                            ft.Tab(label="Tutorial"),
+                        ]
+                    ),
+                    ft.TabBarView(
+                        expand=True,
+                        controls=[
+                            ft.Container(content=build_home(), padding=12),
+                            ft.Container(content=blog_content, padding=12),
+                            ft.Container(content=tutorial_content, padding=12),
+                        ],
+                    ),
+                ],
+            ),
+        )
+        tabs_area.controls = [tabs]
+        page.update()
+
+    async def handle_accedi(e):
+        await page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
+
+    async def handle_login_success():
+        page.data["utente"] = await api.me()
+        aggiorna_header()
+        await ricostruisci_tabs()
+
+    async def handle_logout(e):
+        await api.logout()
+        page.data["utente"] = None
+        aggiorna_header()
+        await ricostruisci_tabs()
+
+    header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
+
+    page.add(
+        ft.Column(
+            expand=True,
+            controls=[
+                ft.Container(
+                    content=ft.Column(
+                        controls=[
+                            ft.Text("Associazione Stefano Catani", size=22, weight=ft.FontWeight.BOLD),
+                            ft.Text(SLOGAN, italic=True, size=13),
+                        ],
+                        spacing=4,
+                    ),
+                    padding=12,
+                ),
+                header,
+                ft.Divider(),
+                tabs_area,
+            ],
+        )
+    )
+
+    aggiorna_header()
+    await ricostruisci_tabs()
+
+
+if __name__ == "__main__":
+    ft.run(main)

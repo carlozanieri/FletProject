@@ -1,0 +1,37 @@
+# app/api/auth.py
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.security import verify_password
+from app.auth.deps import get_db, get_current_user
+from app.db.models import Utente
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+class LoginIn(BaseModel):
+    username: str
+    password: str
+
+
+@router.post("/login")
+async def login(data: LoginIn, request: Request, db: AsyncSession = Depends(get_db)):
+    res = await db.execute(select(Utente).where(Utente.username == data.username))
+    utente = res.scalar_one_or_none()
+    if not utente or not verify_password(data.password, utente.password_hash):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Credenziali non valide")
+    request.session["uid"] = utente.id
+    return {"ok": True, "ruolo": utente.ruolo}
+
+
+@router.post("/logout")
+async def logout(request: Request):
+    request.session.clear()
+    return {"ok": True}
+
+
+@router.get("/me")
+async def me(utente: Utente = Depends(get_current_user)):
+    return {"id": utente.id, "username": utente.username, "ruolo": utente.ruolo}
