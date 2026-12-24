@@ -6,8 +6,8 @@ def build_home() -> ft.Control:
     return ft.Column(
         controls=[
             ft.Text(
-                "Uno spazio per Studenti, Insegnanti e Tutor: Blog, tutorial e "
-                "contenuti costruiti insieme. I contenuti sono anonimi: conta cosa scrivi  "
+                "Uno spazio aperto, per Studenti, Insegnanti e Tutor: Blog, tutorial e "
+                "contenuti costruiti insieme. I contenuti sono anonimi: conta quello scrivi  "
                 " non chi sei.",
                 size=14,
             ),
