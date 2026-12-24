@@ -1,6 +1,6 @@
 # ui/views/login.py
 import flet as ft
-from ui.services.api_client import APIClient
+from services.api_client import APIClient
 
 
 def build_login_dialog(page: ft.Page, api: APIClient, on_success) -> ft.AlertDialog:

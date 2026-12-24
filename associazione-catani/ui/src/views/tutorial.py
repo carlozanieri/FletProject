@@ -1,6 +1,6 @@
 # ui/views/tutorial.py
 import flet as ft
-from ui.services.api_client import APIClient
+from services.api_client import APIClient
 
 
 async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft.Control:

@@ -1,13 +1,13 @@
 # ui/app.py
 import flet as ft
 
-from ui.services.api_client import APIClient
-from ui.views.home import build_home
-from ui.views.blog import build_blog
-from ui.views.tutorial import build_tutorial
-from ui.views.login import build_login_dialog
-from ui.views.scrivi import build_scrivi_dialog
-from ui.views.moderazione import build_moderazione_dialog
+from services.api_client import APIClient
+from views.home import build_home
+from views.blog import build_blog
+from views.tutorial import build_tutorial
+from views.login import build_login_dialog
+from views.scrivi import build_scrivi_dialog
+from views.moderazione import build_moderazione_dialog
 
 API_BASE = "http://stefanocatani.it:8895"
 
