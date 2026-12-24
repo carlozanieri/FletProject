@@ -9,7 +9,7 @@ from ui.views.login import build_login_dialog
 from ui.views.scrivi import build_scrivi_dialog
 from ui.views.moderazione import build_moderazione_dialog
 
-API_BASE = "http://stefanocatani.it:8890"
+API_BASE = "http://stefanocatani.it:8895"
 
 SLOGAN = (
     "Immaginiamo, per un attimo, come sarebbe il mondo se all'amore per il denaro "
