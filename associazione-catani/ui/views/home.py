@@ -7,8 +7,8 @@ def build_home() -> ft.Control:
         controls=[
             ft.Text(
                 "Uno spazio per studenti, insegnanti e tutor: blog, tutorial e "
-                "contenuti costruiti insieme. I contenuti sono anonimi: conta cosa "
-                "scrivi, non chi lo scrive.",
+                "contenuti costruiti insieme. I contenuti sono anonimi: conta cosa  "
+                " non chi lo scrive.",
                 size=14,
             ),
         ],
