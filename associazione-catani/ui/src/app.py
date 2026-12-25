@@ -78,6 +78,7 @@ async def main(page: ft.Page):
         page.update()
 
     async def handle_login_success():
+        print("DEBUG: handle_login_success chiamato")
         page.data["utente"] = await api.me()
         aggiorna_header()
         await ricostruisci_tabs()
@@ -89,7 +90,7 @@ async def main(page: ft.Page):
         await api.logout()
         page.data["utente"] = None
         aggiorna_header()
-        await ricostruisci_tabs()
+        ricostruisci_tabs()
 
     async def ricarica_dopo_invio():
         page.show_dialog(
@@ -179,4 +180,4 @@ async def main(page: ft.Page):
     )
 
     aggiorna_header()
-    await ricostruisci_tabs()
+     ricostruisci_tabs()
