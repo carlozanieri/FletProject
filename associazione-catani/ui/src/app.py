@@ -73,7 +73,7 @@ def aggiorna_header():
             ]
         page.update()
 
-    async def ricostruisci_tabs():
+async def ricostruisci_tabs():
         utente = page.data.get("utente")
         ist = utente["istituto_id"] if utente else "FI-BARBERINO-1"
         cls = utente["classe_id"] if utente else "3A"
@@ -116,24 +116,24 @@ def aggiorna_header():
         tabs_area.controls = [tabs]
         page.update()
 
-    async def handle_accedi(e):
+async def handle_accedi(e):
         page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
 
-    async def handle_login_success():
+async def handle_login_success():
         page.data["utente"] = await api.me()
         aggiorna_header()
         await ricostruisci_tabs()
 
-    async def handle_logout(e):
+async def handle_logout(e):
         await api.logout()
         page.data["utente"] = None
         aggiorna_header()
         await ricostruisci_tabs()
 
-    async def handle_scrivi(e):
+async def handle_scrivi(e):
         page.show_dialog(build_scrivi_dialog(page, api, on_success=ricarica_dopo_invio))
 
-    async def ricarica_dopo_invio():
+async def ricarica_dopo_invio():
         page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text("Bozza inviata"),
@@ -142,24 +142,24 @@ def aggiorna_header():
             )
         )
 
-    async def handle_moderazione(e):
+async def handle_moderazione(e):
         page.show_dialog(
             build_moderazione_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
         )
 
-    async def handle_gestisci_tutorial(e):
+async def handle_gestisci_tutorial(e):
         page.show_dialog(
             build_gestisci_tutorial_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
         )
 
-    async def ricarica_tabs_dopo_approvazione():
-        await ricostruisci_tabs()
+async def ricarica_tabs_dopo_approvazione():
+    await ricostruisci_tabs()
 
     header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
 
     page.add(
         ft.Column(
-            expand=True,
+        expand=True,
             controls=[
                 ft.Container(
                     content=ft.Column(

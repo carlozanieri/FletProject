@@ -1,6 +1,6 @@
 # ui/views/gestisci_tutorial.py
 import flet as ft
-from ui.services.api_client import APIClient
+from services.api_client import APIClient
 
 
 def build_gestisci_tutorial_dialog(page: ft.Page, api: APIClient, on_success) -> ft.AlertDialog:
