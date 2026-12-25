@@ -77,7 +77,7 @@ async def main(page: ft.Page):
         tabs_area.controls = [tabs]
         page.update()
 
-    async def handle_login_success():
+    def handle_login_success():
         page.data["utente"] = await api.me()
         aggiorna_header()
         await ricostruisci_tabs()
