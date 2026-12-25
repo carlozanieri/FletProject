@@ -8,7 +8,7 @@ from views.tutorial import build_tutorial
 from views.login import build_login_dialog
 from views.scrivi import build_scrivi_dialog
 from views.moderazione import build_moderazione_dialog
-
+from views.gestisci_tutorial import build_gestisci_tutorial_dialog
 API_BASE = "http://stefanocatani.it:8895"
 
 SLOGAN = (
@@ -32,7 +32,7 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
 
-    def aggiorna_header():
+def aggiorna_header():
         utente = page.data.get("utente")
         if utente:
             voci = []
@@ -41,6 +41,12 @@ async def main(page: ft.Page):
                     ft.PopupMenuItem(
                         content="Moderazione",
                         on_click=handle_moderazione,
+                    )
+                )
+                voci.append(
+                    ft.PopupMenuItem(
+                        content="Gestisci tutorial",
+                        on_click=handle_gestisci_tutorial,
                     )
                 )
             voci.append(
@@ -139,6 +145,11 @@ async def main(page: ft.Page):
     async def handle_moderazione(e):
         page.show_dialog(
             build_moderazione_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
+        )
+
+    async def handle_gestisci_tutorial(e):
+        page.show_dialog(
+            build_gestisci_tutorial_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
         )
 
     async def ricarica_tabs_dopo_approvazione():
