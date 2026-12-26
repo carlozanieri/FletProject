@@ -2,7 +2,7 @@
 import flet as ft
 from services.api_client import APIClient
 
-API_BASE = "http://stefanocatani.it:8895"
+API_BASE = "https://stefanocatani.it"
 
 
 async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft.Control:
