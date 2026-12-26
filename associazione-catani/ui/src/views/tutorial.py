@@ -1,6 +1,8 @@
-# ui/views/tutorial.py
+# ui/src/views/tutorial.py
 import flet as ft
 from services.api_client import APIClient
+
+API_BASE = "http://stefanocatani.it:8895"
 
 
 async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft.Control:
@@ -14,6 +16,12 @@ async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft
 
     controls = []
     for t in tutorial:
+        url = t.get("url_contenuto", "")
+        if url.startswith("/uploads/"):
+            url_completo = f"{API_BASE}{url}"
+        else:
+            url_completo = url
+
         controls.append(
             ft.Card(
                 content=ft.Container(
@@ -22,7 +30,10 @@ async def build_tutorial(api: APIClient, istituto_id: str, classe_id: str) -> ft
                         controls=[
                             ft.Text(t["titolo"], weight=ft.FontWeight.BOLD, size=16),
                             ft.Text(t.get("descrizione", ""), size=14),
-                            ft.Text(t.get("url_contenuto", ""), size=12, color=ft.Colors.BLUE),
+                            ft.TextButton(
+                                content=ft.Text(url, size=12),
+                                url=url_completo,
+                            ),
                         ],
                         spacing=6,
                     ),

@@ -78,85 +78,115 @@ async def main(page: ft.Page):
         page.update()
 
     async def handle_login_success():
-        print("DEBUG: handle_login_success chiamato")
-        page.data["utente"] = await api.me()
+        
+        try:
+            utente = await api.me()
+            
+        except Exception as ex:
+            
+            utente = None
+        page.data["utente"] = utente
+       
         aggiorna_header()
+        
         await ricostruisci_tabs()
+        
 
     async def handle_accedi(e):
-        page.show_dialog(build_login_dialog(page, api, on_success=handle_login_success))
+        page.show_dialog(
+            build_login_dialog(page, api, on_success=handle_login_success)
+        )
 
     async def handle_logout(e):
         await api.logout()
         page.data["utente"] = None
         aggiorna_header()
-        ricostruisci_tabs()
+        await ricostruisci_tabs()
 
     async def ricarica_dopo_invio():
         page.show_dialog(
             ft.AlertDialog(
                 title=ft.Text("Bozza inviata"),
                 content=ft.Text("La tua bozza è in attesa di moderazione."),
-                actions=[ft.TextButton("OK", on_click=lambda e: page.pop_dialog())],
+                actions=[
+                    ft.TextButton("OK", on_click=lambda e: page.pop_dialog())
+                ],
             )
         )
 
     async def handle_scrivi(e):
-        page.show_dialog(build_scrivi_dialog(page, api, on_success=ricarica_dopo_invio))
+        page.show_dialog(
+            build_scrivi_dialog(page, api, on_success=ricarica_dopo_invio)
+        )
 
     async def ricarica_tabs_dopo_approvazione():
         await ricostruisci_tabs()
 
     async def handle_moderazione(e):
         page.show_dialog(
-            build_moderazione_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
+            build_moderazione_dialog(
+                page, api, on_success=ricarica_tabs_dopo_approvazione
+            )
         )
 
     async def handle_gestisci_tutorial(e):
         page.show_dialog(
-            build_gestisci_tutorial_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
+            build_gestisci_tutorial_dialog(
+                page, api, on_success=ricarica_tabs_dopo_approvazione
+            )
         )
 
     def aggiorna_header():
+        
         utente = page.data.get("utente")
+        
         if utente:
             voci = []
             if utente["ruolo"] in ("moderatore", "admin"):
+                
                 voci.append(
                     ft.PopupMenuItem(
-                        text="Moderazione",
+                        content="Moderazione",
                         on_click=handle_moderazione,
                     )
                 )
+                
                 voci.append(
                     ft.PopupMenuItem(
-                        text="Gestisci tutorial",
+                        content="Gestisci tutorial",
                         on_click=handle_gestisci_tutorial,
                     )
                 )
+                
             voci.append(
                 ft.PopupMenuItem(
-                    text="Scrivi bozza",
+                    content="Scrivi bozza",
                     on_click=handle_scrivi,
                 )
             )
             voci.append(
                 ft.PopupMenuItem(
-                    text="Logout",
+                    content="Logout",
                     on_click=handle_logout,
                 )
             )
+            
             header.controls = [
                 ft.PopupMenuButton(
-                    content=ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
+                    content=ft.Text(
+                        f"{utente['username']} ({utente['ruolo']})", size=12
+                    ),
                     items=voci,
                 ),
             ]
+            
         else:
             header.controls = [
                 ft.TextButton("Accedi", on_click=handle_accedi),
             ]
+       
         page.update()
+        
 
     page.add(
         ft.Column(
@@ -165,7 +195,11 @@ async def main(page: ft.Page):
                 ft.Container(
                     content=ft.Column(
                         controls=[
-                            ft.Text("Associazione Stefano Catani", size=22, weight=ft.FontWeight.BOLD),
+                            ft.Text(
+                                "Associazione Stefano Catani",
+                                size=22,
+                                weight=ft.FontWeight.BOLD,
+                            ),
                             ft.Text(SLOGAN, italic=True, size=13),
                         ],
                         spacing=4,
@@ -180,4 +214,4 @@ async def main(page: ft.Page):
     )
 
     aggiorna_header()
-     ricostruisci_tabs()
+    await ricostruisci_tabs()

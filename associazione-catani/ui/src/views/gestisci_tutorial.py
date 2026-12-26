@@ -1,4 +1,4 @@
-# ui/views/gestisci_tutorial.py
+# ui/src/views/gestisci_tutorial.py
 import flet as ft
 from services.api_client import APIClient
 
@@ -9,8 +9,11 @@ def build_gestisci_tutorial_dialog(page: ft.Page, api: APIClient, on_success) ->
 
     titolo = ft.TextField(label="Titolo")
     descrizione = ft.TextField(label="Descrizione", multiline=True, min_lines=2)
-    url = ft.TextField(label="URL contenuto")
+    url = ft.TextField(label="URL esterno (opzionale)")
     ordine = ft.TextField(label="Ordine", value="0", width=100)
+
+    file_scelto = ft.Text("Nessun file selezionato", size=12, italic=True)
+    url_file = ft.Text("", size=12, color=ft.Colors.BLUE)
 
     async def carica():
         try:
@@ -60,22 +63,50 @@ def build_gestisci_tutorial_dialog(page: ft.Page, api: APIClient, on_success) ->
                 )
         page.update()
 
+    async def handle_file_result(e: ft.FilePickerResultEvent):
+        if not e.files:
+            return
+        f = e.files[0]
+        file_scelto.value = f"File: {f.name}"
+        page.update()
+        try:
+            content = f.bytes
+            result = await api.upload_tutorial_bytes(content, f.name)
+            url_file.value = result["url_contenuto"]
+            page.update()
+        except Exception as ex:
+            errore.value = f"Upload fallito: {ex}"
+            page.update()
+
+    file_picker = ft.FilePicker(on_result=handle_file_result)
+    page.services.append(file_picker)
+
     async def aggiungi(e):
         errore.value = ""
         if not titolo.value.strip():
             errore.value = "Il titolo è obbligatorio."
             page.update()
             return
+        if url_file.value:
+            contenuto = url_file.value
+        elif url.value.strip():
+            contenuto = url.value.strip()
+        else:
+            errore.value = "Carica un file o inserisci un URL esterno."
+            page.update()
+            return
         try:
             await api.crea_tutorial(
                 titolo.value,
                 descrizione.value,
-                url.value,
+                contenuto,
                 int(ordine.value or 0),
             )
             titolo.value = ""
             descrizione.value = ""
             url.value = ""
+            url_file.value = ""
+            file_scelto.value = "Nessun file selezionato"
             ordine.value = "0"
             await carica()
             await on_success()
@@ -94,6 +125,17 @@ def build_gestisci_tutorial_dialog(page: ft.Page, api: APIClient, on_success) ->
                     ft.Text("Nuovo tutorial", weight=ft.FontWeight.BOLD),
                     titolo,
                     descrizione,
+                    ft.Row(
+                        controls=[
+                            ft.Button(
+                                content="Scegli file",
+                                action=ft.PickFiles(file_picker, allow_multiple=False, with_data=True),
+                            ),
+                            file_scelto,
+                        ]
+                    ),
+                    url_file,
+                    ft.Text("— oppure —", italic=True, size=12),
                     url,
                     ordine,
                     ft.Button(content="Aggiungi", on_click=aggiungi),
@@ -107,7 +149,7 @@ def build_gestisci_tutorial_dialog(page: ft.Page, api: APIClient, on_success) ->
                 scroll=ft.ScrollMode.AUTO,
             ),
             width=600,
-            height=500,
+            height=600,
         ),
         actions=[
             ft.TextButton("Chiudi", on_click=lambda e: page.pop_dialog()),

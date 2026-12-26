@@ -106,3 +106,42 @@ class APIClient:
         r = await self._client.delete(f"/api/tutorial/{tutorial_id}")
         r.raise_for_status()
         return r.json()
+
+    async def upload_tutorial_bytes(self, content: bytes, filename: str) -> dict:
+        r = await self._client.post(
+            "/api/tutorial/upload",
+            files={"file": (filename, content)},
+        )
+        r.raise_for_status()
+        return r.json()
+
+    async def crea_tutorial(self, titolo: str, descrizione: str, url_contenuto: str, ordine: int = 0) -> dict:
+        r = await self._client.post(
+            "/api/tutorial",
+            json={
+                "titolo": titolo,
+                "descrizione": descrizione,
+                "url_contenuto": url_contenuto,
+                "ordine": ordine,
+            },
+        )
+        r.raise_for_status()
+        return r.json()
+
+    async def modifica_tutorial(self, tutorial_id: int, titolo: str, descrizione: str, url_contenuto: str, ordine: int = 0) -> dict:
+        r = await self._client.put(
+            f"/api/tutorial/{tutorial_id}",
+            json={
+                "titolo": titolo,
+                "descrizione": descrizione,
+                "url_contenuto": url_contenuto,
+                "ordine": ordine,
+            },
+        )
+        r.raise_for_status()
+        return r.json()
+
+    async def elimina_tutorial(self, tutorial_id: int) -> dict:
+        r = await self._client.delete(f"/api/tutorial/{tutorial_id}")
+        r.raise_for_status()
+        return r.json()

@@ -1,13 +1,12 @@
 # api/main.py
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
 from api.config import settings
 from api.db.session import engine, Base
 from api.routers import auth, invii, moderazione, articoli, tutorial
-
+from fastapi.staticfiles import StaticFiles
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -32,6 +31,7 @@ app.include_router(moderazione.router)
 app.include_router(articoli.router)
 app.include_router(tutorial.router)
 
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 @app.get("/health")
 async def health():
