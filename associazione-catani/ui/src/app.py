@@ -64,11 +64,11 @@ async def main(page: ft.Page):
             for v in page.data.get("vocimenu", []):
                 if v["azione"] == "link":
                     voci.append(
-                        ft.PopupMenuItem(
-                            content=v["label"],
-                            on_click=lambda e, u=v["url"]: page.launch_url(u),
-                        )
-                    )
+                    ft.PopupMenuItem(
+                        content=v["label"],
+                        on_click=lambda e, u=v["url"]: page.run_task(apri_link, u),
+                )
+        )
                 else:
                     handler = risolvi_azione(v["azione"])
                     if handler:
@@ -193,6 +193,9 @@ async def main(page: ft.Page):
                 page, api, on_success=ricarica_tabs_dopo_approvazione
             )
         )
+
+    async def apri_link(url: str):
+        await ft.UrlLauncher().launch_url(url)
 
     # --- Layout ---
 
