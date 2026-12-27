@@ -9,6 +9,8 @@ from views.login import build_login_dialog
 from views.scrivi import build_scrivi_dialog
 from views.moderazione import build_moderazione_dialog
 from views.gestisci_tutorial import build_gestisci_tutorial_dialog
+from views.gestisci_utenti import build_gestisci_utenti_dialog
+
 
 API_BASE = "http://stefanocatani.it:8895"
 
@@ -142,6 +144,13 @@ async def main(page: ft.Page):
         
         if utente:
             voci = []
+            if utente["ruolo"] == "admin":
+                            voci.append(
+                                ft.PopupMenuItem(
+                                    content="Gestisci utenti",
+                                    on_click=handle_gestisci_utenti,
+                                )
+                            )
             if utente["ruolo"] in ("moderatore", "admin"):
                 
                 voci.append(
@@ -184,9 +193,14 @@ async def main(page: ft.Page):
             header.controls = [
                 ft.TextButton("Accedi", on_click=handle_accedi),
             ]
-       
-        page.update()
+
+            
+    page.update()
         
+    async def handle_gestisci_utenti(e):
+        page.show_dialog(
+            build_gestisci_utenti_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
+        )
 
     page.add(
         ft.Column(

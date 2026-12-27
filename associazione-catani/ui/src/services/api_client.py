@@ -145,3 +145,44 @@ class APIClient:
         r = await self._client.delete(f"/api/tutorial/{tutorial_id}")
         r.raise_for_status()
         return r.json()
+
+    async def get_classi(self) -> list:
+        r = await self._client.get("/api/admin/classi")
+        r.raise_for_status()
+        return r.json()
+
+    async def crea_classe(self, codice: str, nome: str) -> dict:
+        r = await self._client.post(
+            "/api/admin/classi",
+            json={"codice": codice, "nome": nome},
+        )
+        r.raise_for_status()
+        return r.json()
+
+    async def elimina_classe(self, codice: str) -> dict:
+        r = await self._client.delete(f"/api/admin/classi/{codice}")
+        r.raise_for_status()
+        return r.json()
+
+    async def get_utenti(self) -> list:
+        r = await self._client.get("/api/admin/utenti")
+        r.raise_for_status()
+        return r.json()
+
+    async def crea_utente(self, username: str, password: str, ruolo: str, classe_id: str) -> dict:
+        r = await self._client.post(
+            "/api/admin/utenti",
+            json={
+                "username": username,
+                "password": password,
+                "ruolo": ruolo,
+                "classe_id": classe_id,
+            },
+        )
+        r.raise_for_status()
+        return r.json()
+
+    async def elimina_utente(self, utente_id: int) -> dict:
+        r = await self._client.delete(f"/api/admin/utenti/{utente_id}")
+        r.raise_for_status()
+        return r.json()

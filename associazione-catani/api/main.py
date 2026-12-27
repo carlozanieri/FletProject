@@ -7,6 +7,7 @@ from api.config import settings
 from api.db.session import engine, Base
 from api.routers import auth, invii, moderazione, articoli, tutorial
 from fastapi.staticfiles import StaticFiles
+from api.routers import auth, invii, moderazione, articoli, tutorial, admin
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,6 +31,7 @@ app.include_router(invii.router)
 app.include_router(moderazione.router)
 app.include_router(articoli.router)
 app.include_router(tutorial.router)
+app.include_router(admin.router)
 
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 

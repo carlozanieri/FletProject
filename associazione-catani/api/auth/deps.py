@@ -34,3 +34,9 @@ async def get_moderatore(utente: Utente = Depends(get_current_user)) -> Utente:
     if utente.ruolo not in ("moderatore", "admin"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Permesso negato")
     return utente
+
+
+async def get_admin(utente: Utente = Depends(get_current_user)) -> Utente:
+    if utente.ruolo != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Permesso negato")
+    return utente
