@@ -115,3 +115,14 @@ class Consenso(Base):
             ["classi.istituto_id", "classi.codice"],
         ),
     )
+
+class VoceMenu(Base):
+    __tablename__ = "vocimenu"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    istituto_id: Mapped[str] = mapped_column(ForeignKey("istituti.codice"))
+    label: Mapped[str] = mapped_column(String(100))
+    azione: Mapped[str] = mapped_column(String(50))
+    url: Mapped[str] = mapped_column(String(500), default="")
+    ruoli: Mapped[str] = mapped_column(String(100))
+    ordine: Mapped[int] = mapped_column(Integer, default=0)
+    attiva: Mapped[bool] = mapped_column(Boolean, default=True)

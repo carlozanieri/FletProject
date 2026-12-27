@@ -186,3 +186,8 @@ class APIClient:
         r = await self._client.delete(f"/api/admin/utenti/{utente_id}")
         r.raise_for_status()
         return r.json()
+
+    async def get_vocimenu(self) -> list:
+        r = await self._client.get("/api/vocimenu")
+        r.raise_for_status()
+        return r.json()

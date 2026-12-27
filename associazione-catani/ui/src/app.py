@@ -11,8 +11,7 @@ from views.moderazione import build_moderazione_dialog
 from views.gestisci_tutorial import build_gestisci_tutorial_dialog
 from views.gestisci_utenti import build_gestisci_utenti_dialog
 
-
-API_BASE = "http://stefanocatani.it:8895"
+API_BASE = "https://stefanocatani.it"
 
 SLOGAN = (
     "Immaginiamo, per un attimo, come sarebbe il mondo se all'amore per il denaro "
@@ -35,6 +34,63 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
     header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
+
+    # --- Funzioni di supporto per le voci di menu ---
+
+    async def carica_vocimenu():
+        try:
+            page.data["vocimenu"] = await api.get_vocimenu()
+        except Exception as ex:
+            print(f"Errore vocimenu: {ex}")
+            page.data["vocimenu"] = []
+
+    def risolvi_azione(azione: str):
+        if azione == "moderazione":
+            return handle_moderazione
+        if azione == "gestisci_tutorial":
+            return handle_gestisci_tutorial
+        if azione == "gestisci_utenti":
+            return handle_gestisci_utenti
+        if azione == "scrivi":
+            return handle_scrivi
+        if azione == "logout":
+            return handle_logout
+        return None
+
+    def aggiorna_header():
+        utente = page.data.get("utente")
+        if utente:
+            voci = []
+            for v in page.data.get("vocimenu", []):
+                if v["azione"] == "link":
+                    voci.append(
+                        ft.PopupMenuItem(
+                            content=v["label"],
+                            on_click=lambda e, u=v["url"]: page.launch_url(u),
+                        )
+                    )
+                else:
+                    handler = risolvi_azione(v["azione"])
+                    if handler:
+                        voci.append(
+                            ft.PopupMenuItem(
+                                content=v["label"],
+                                on_click=handler,
+                            )
+                        )
+            header.controls = [
+                ft.PopupMenuButton(
+                    content=ft.Text(f"{utente['username']} ({utente['ruolo']})", size=12),
+                    items=voci,
+                ),
+            ]
+        else:
+            header.controls = [
+                ft.TextButton("Accedi", on_click=handle_accedi),
+            ]
+        page.update()
+
+    # --- Funzioni asincrone ---
 
     async def ricostruisci_tabs():
         utente = page.data.get("utente")
@@ -80,19 +136,11 @@ async def main(page: ft.Page):
         page.update()
 
     async def handle_login_success():
-        
-        try:
-            utente = await api.me()
-            
-        except Exception as ex:
-            
-            utente = None
+        utente = await api.me()
         page.data["utente"] = utente
-       
+        await carica_vocimenu()
         aggiorna_header()
-        
         await ricostruisci_tabs()
-        
 
     async def handle_accedi(e):
         page.show_dialog(
@@ -102,6 +150,7 @@ async def main(page: ft.Page):
     async def handle_logout(e):
         await api.logout()
         page.data["utente"] = None
+        await carica_vocimenu()
         aggiorna_header()
         await ricostruisci_tabs()
 
@@ -138,69 +187,14 @@ async def main(page: ft.Page):
             )
         )
 
-    def aggiorna_header():
-        
-        utente = page.data.get("utente")
-        
-        if utente:
-            voci = []
-            if utente["ruolo"] == "admin":
-                            voci.append(
-                                ft.PopupMenuItem(
-                                    content="Gestisci utenti",
-                                    on_click=handle_gestisci_utenti,
-                                )
-                            )
-            if utente["ruolo"] in ("moderatore", "admin"):
-                
-                voci.append(
-                    ft.PopupMenuItem(
-                        content="Moderazione",
-                        on_click=handle_moderazione,
-                    )
-                )
-                
-                voci.append(
-                    ft.PopupMenuItem(
-                        content="Gestisci tutorial",
-                        on_click=handle_gestisci_tutorial,
-                    )
-                )
-                
-            voci.append(
-                ft.PopupMenuItem(
-                    content="Scrivi bozza",
-                    on_click=handle_scrivi,
-                )
-            )
-            voci.append(
-                ft.PopupMenuItem(
-                    content="Logout",
-                    on_click=handle_logout,
-                )
-            )
-            
-            header.controls = [
-                ft.PopupMenuButton(
-                    content=ft.Text(
-                        f"{utente['username']} ({utente['ruolo']})", size=12
-                    ),
-                    items=voci,
-                ),
-            ]
-            
-        else:
-            header.controls = [
-                ft.TextButton("Accedi", on_click=handle_accedi),
-            ]
-
-            
-    page.update()
-        
     async def handle_gestisci_utenti(e):
         page.show_dialog(
-            build_gestisci_utenti_dialog(page, api, on_success=ricarica_tabs_dopo_approvazione)
+            build_gestisci_utenti_dialog(
+                page, api, on_success=ricarica_tabs_dopo_approvazione
+            )
         )
+
+    # --- Layout ---
 
     page.add(
         ft.Column(
@@ -227,5 +221,6 @@ async def main(page: ft.Page):
         )
     )
 
+    await carica_vocimenu()
     aggiorna_header()
     await ricostruisci_tabs()
