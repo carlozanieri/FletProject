@@ -51,7 +51,7 @@ class FooterMarquee(ft.Container):
         await asyncio.sleep(0.3)
         larghezza_giro = 1800  # stima larghezza testo; regola se necessario
         while self.attivo:
-            await asyncio.sleep(self.intervallo_ms / 500.0)
+            await asyncio.sleep(self.intervallo_ms / 100.0)
             if not self.attivo:
                 break
             self.posizione -= self.passo_px
@@ -76,5 +76,5 @@ def build_footer(page: ft.Page) -> ft.Control:
     return ft.Container(
         content=marquee,
         padding=ft.Padding.symmetric(vertical=4),
-        alignment=ft.Alignment.CENTER,
+        alignment=ft.Alignment.RIGHT,
     )
