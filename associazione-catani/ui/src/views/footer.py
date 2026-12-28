@@ -7,23 +7,18 @@ SLOGAN_COMPLETO = (
     "sostituissimo l'amore per lo studio, per la conoscenza e per la coscienza."
 )
 
-SLOGAN_BREVE = "Studiare non è un sacrificio, è un privilegio!"
 
-
-def build_footer(page: ft.Page, is_mobile: bool) -> ft.Control:
-    testo = SLOGAN_BREVE if is_mobile else SLOGAN_COMPLETO
-    larghezza = 2000
-
-    scroll_row = ft.Row(
-        controls=[
-            ft.Text(testo, italic=True, size=12, color=ft.Colors.GREY_400),
-        ],
-        scroll=ft.ScrollMode.HIDDEN,
-        width=larghezza,
+def build_footer(page: ft.Page) -> ft.Control:
+    testo = ft.Text(
+        SLOGAN_COMPLETO,
+        italic=True,
+        size=12,
+        color=ft.Colors.GREY_400,
+        no_wrap=True,
     )
 
     container = ft.Container(
-        content=scroll_row,
+        content=testo,
         height=24,
         clip_behavior=ft.ClipBehavior.HARD_EDGE,
         expand=True,
@@ -31,20 +26,19 @@ def build_footer(page: ft.Page, is_mobile: bool) -> ft.Control:
 
     async def anima():
         offset = 0
+        larghezza_testo = 1200  # stima; si può misurare
         while True:
             await asyncio.sleep(0.05)
             offset += 1
-            if offset > larghezza:
+            if offset > larghezza_testo:
                 offset = 0
-            try:
-                await scroll_row.scroll_to(offset=offset, duration=50)
-            except Exception:
-                break
+            testo.offset = ft.Offset(offset, 0)
+            page.update()
 
     page.run_task(anima)
 
     return ft.Container(
         content=container,
         padding=ft.Padding.symmetric(vertical=4),
-        alignment=ft.Alignment.CENTER,
+        alignment=ft.alignment.center,
     )
