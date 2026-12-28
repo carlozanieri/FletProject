@@ -71,7 +71,7 @@ class FooterMarquee(ft.Container):
 
 
 def build_footer(page: ft.Page) -> ft.Control:
-    marquee = FooterMarquee(SLOGAN_COMPLETO, altezza=24, passo_px=1, intervallo_ms=30)
+    marquee = FooterMarquee(SLOGAN_COMPLETO, altezza=36, passo_px=1, intervallo_ms=20)
     page.run_task(marquee.anima)
     return ft.Container(
         content=marquee,
