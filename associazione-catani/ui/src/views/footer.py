@@ -51,7 +51,7 @@ class FooterMarquee(ft.Container):
         await asyncio.sleep(0.3)
         larghezza_giro = 1800  # stima larghezza testo; regola se necessario
         while self.attivo:
-            await asyncio.sleep(self.intervallo_ms / 1000)
+            await asyncio.sleep(self.intervallo_ms / 900)
             if not self.attivo:
                 break
             self.posizione -= self.passo_px
