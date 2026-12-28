@@ -36,7 +36,7 @@ async def main(page: ft.Page):
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
     header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
     is_mobile = (page.width or 0) < 600
-    footer = build_footer(page, is_mobile)
+    footer = build_footer(page)
     # --- Funzioni di supporto per le voci di menu ---
 
     async def carica_vocimenu():
