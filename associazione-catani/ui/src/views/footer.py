@@ -40,5 +40,5 @@ def build_footer(page: ft.Page) -> ft.Control:
     return ft.Container(
         content=container,
         padding=ft.Padding.symmetric(vertical=4),
-        alignment=ft.alignment.center,
+        alignment=ft.Alignment.CENTER,
     )
