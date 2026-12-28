@@ -8,37 +8,73 @@ SLOGAN_COMPLETO = (
 )
 
 
+class FooterMarquee(ft.Container):
+    def __init__(self, testo: str, altezza: int = 24, passo_px: int = 1, intervallo_ms: int = 30):
+        super().__init__()
+        self.testo = testo
+        self.passo_px = passo_px
+        self.intervallo_ms = intervallo_ms
+        self.posizione = 0.0
+        self.attivo = True
+        self.task = None
+
+        self.testo_ctrl = ft.Text(
+            testo,
+            italic=True,
+            size=12,
+            color=ft.Colors.GREY_400,
+            no_wrap=True,
+        )
+
+        self.wrapper = ft.Container(
+            content=self.testo_ctrl,
+            left=0,
+            top=0,
+        )
+
+        self.stack = ft.Stack(
+            controls=[self.wrapper],
+            height=altezza,
+            expand=True,
+        )
+
+        self.content = ft.Container(
+            content=self.stack,
+            height=altezza,
+            clip_behavior=ft.ClipBehavior.HARD_EDGE,
+            expand=True,
+        )
+        self.height = altezza
+        self.expand = True
+
+    async def anima(self):
+        await asyncio.sleep(0.3)
+        larghezza_giro = 1800  # stima larghezza testo; regola se necessario
+        while self.attivo:
+            await asyncio.sleep(self.intervallo_ms / 1000.0)
+            if not self.attivo:
+                break
+            self.posizione -= self.passo_px
+            if self.posizione <= -larghezza_giro:
+                self.posizione = 0
+            try:
+                self.wrapper.left = self.posizione
+                self.wrapper.update()
+            except Exception:
+                break
+
+    def stop(self):
+        self.attivo = False
+        if self.task:
+            self.task.cancel()
+            self.task = None
+
+
 def build_footer(page: ft.Page) -> ft.Control:
-    testo = ft.Text(
-        SLOGAN_COMPLETO,
-        italic=True,
-        size=12,
-        color=ft.Colors.GREY_400,
-        no_wrap=True,
-    )
-
-    container = ft.Container(
-        content=testo,
-        height=24,
-        clip_behavior=ft.ClipBehavior.HARD_EDGE,
-        expand=True,
-    )
-
-    async def anima():
-        offset = 0
-        larghezza_testo = 1200  # stima; si può misurare
-        while True:
-            await asyncio.sleep(0.05)
-            offset += 1
-            if offset > larghezza_testo:
-                offset = 0
-            testo.offset = ft.Offset(offset, 0)
-            page.update()
-
-    page.run_task(anima)
-
+    marquee = FooterMarquee(SLOGAN_COMPLETO, altezza=24, passo_px=1, intervallo_ms=30)
+    page.run_task(marquee.anima)
     return ft.Container(
-        content=container,
+        content=marquee,
         padding=ft.Padding.symmetric(vertical=4),
         alignment=ft.Alignment.CENTER,
     )
