@@ -10,6 +10,7 @@ from views.scrivi import build_scrivi_dialog
 from views.moderazione import build_moderazione_dialog
 from views.gestisci_tutorial import build_gestisci_tutorial_dialog
 from views.gestisci_utenti import build_gestisci_utenti_dialog
+from views.footer import build_footer
 
 API_BASE = "https://stefanocatani.it"
 
@@ -34,7 +35,8 @@ async def main(page: ft.Page):
 
     tabs_area = ft.Column(expand=True, scroll=ft.ScrollMode.AUTO)
     header = ft.Row(controls=[], alignment=ft.MainAxisAlignment.END)
-
+    is_mobile = (page.width or 0) < 600
+    footer = build_footer(page, is_mobile)
     # --- Funzioni di supporto per le voci di menu ---
 
     async def carica_vocimenu():
@@ -218,6 +220,8 @@ async def main(page: ft.Page):
                     padding=12,
                 ),
                 header,
+                ft.Divider(),
+                footer,
                 ft.Divider(),
                 tabs_area,
             ],

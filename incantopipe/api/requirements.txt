@@ -10,5 +10,5 @@ passlib[bcrypt]
 
 django
 
-flet>=1.0.4
+flet>=1.0.5
 flet-webview-all
