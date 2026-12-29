@@ -17,7 +17,14 @@ class FooterMarquee(ft.Container):
         self.posizione = float(larghezza_iniziale)
         self.attivo = True
         self.task = None
-        # ... resto invariato ...
+
+        self.testo_ctrl = ft.Text(
+            testo,
+            italic=True,
+            size=18,
+            color=ft.Colors.RED_600,
+            no_wrap=True,
+        )
 
         self.wrapper = ft.Container(
             content=self.testo_ctrl,
