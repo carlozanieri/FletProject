@@ -202,29 +202,32 @@ async def main(page: ft.Page):
     # --- Layout ---
 
     page.add(
-        ft.Column(
-            expand=True,
-            controls=[
-                ft.Container(
-                    content=ft.Column(
-                        controls=[
-                            ft.Text(
-                                "Associazione Stefano Catani",
-                                size=22,
-                                weight=ft.FontWeight.BOLD,
-                            ),
-                            ft.Text(SLOGAN_BREVE, italic=True, size=13),
-                        ],
-                        spacing=4,
+        ft.SafeArea(
+            ft.Column(
+                expand=True,
+                controls=[
+                    ft.Container(
+                        content=ft.Column(
+                            controls=[
+                                ft.Text(
+                                    "Associazione Stefano Catani",
+                                    size=22,
+                                    weight=ft.FontWeight.BOLD,
+                                ),
+                                ft.Text(SLOGAN_BREVE, italic=True, size=13),
+                            ],
+                            spacing=4,
+                        ),
+                        padding=12,
                     ),
-                    padding=12,
-                ),
-                header,
-                ft.Divider(),
-                tabs_area,
-                ft.Divider(),
-                build_footer(page),
-            ],
+                    header,
+                    ft.Divider(),
+                    tabs_area,
+                    ft.Divider(),
+                    build_footer(page),
+                ],
+            ),
+            expand=True,
         )
     )
 
