@@ -9,7 +9,7 @@ SLOGAN_COMPLETO = (
 
 
 class FooterMarquee(ft.Container):
-    def __init__(self, testo: str, altezza: int = 24, passo_px: float = 0.5, intervallo_ms: int = 60):
+    def __init__(self, testo: str, altezza: int = 24, passo_px: float = 0.5, intervallo_ms: int = 30):
         super().__init__()
         self.testo = testo
         self.passo_px = passo_px
