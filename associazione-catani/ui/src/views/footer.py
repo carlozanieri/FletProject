@@ -28,7 +28,7 @@ class FooterMarquee(ft.Container):
 
         self.wrapper = ft.Container(
             content=self.testo_ctrl,
-            left=800,
+            left=1800,
             top=0,
         )
 
