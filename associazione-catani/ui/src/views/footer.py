@@ -9,7 +9,7 @@ SLOGAN_COMPLETO = (
 
 
 class FooterMarquee(ft.Container):
-    def __init__(self, testo: str, altezza: int = 24, passo_px: int = 1, intervallo_ms: int = 25):
+    def __init__(self, testo: str, altezza: int = 24, passo_px: int = 1, intervallo_ms: int = 20):
         super().__init__()
         self.testo = testo
         self.passo_px = passo_px
@@ -23,7 +23,7 @@ class FooterMarquee(ft.Container):
         self.testo_ctrl = ft.Text(
             testo,
             italic=True,
-            size=12,
+            size=16,
             color=ft.Colors.RED_600,
             no_wrap=True,
         )
@@ -50,7 +50,7 @@ class FooterMarquee(ft.Container):
         self.expand = True
 
     async def anima(self):
-        await asyncio.sleep(0.2)
+        await asyncio.sleep(0.1)
 
         # Prova a leggere la larghezza reale del contenitore
         try:
@@ -69,7 +69,7 @@ class FooterMarquee(ft.Container):
         self.posizione = float(self.larghezza_iniziale)
 
         while self.attivo:
-            await asyncio.sleep(self.intervallo_ms / 800.0)
+            await asyncio.sleep(self.intervallo_ms / 600.0)
             if not self.attivo:
                 break
 
@@ -92,7 +92,7 @@ class FooterMarquee(ft.Container):
 
 
 def build_footer(page: ft.Page) -> ft.Control:
-    marquee = FooterMarquee(SLOGAN_COMPLETO, altezza=24, passo_px=1, intervallo_ms=25)
+    marquee = FooterMarquee(SLOGAN_COMPLETO, altezza=24, passo_px=1, intervallo_ms=20)
     page.run_task(marquee.anima)
     return ft.Container(
         content=marquee,
