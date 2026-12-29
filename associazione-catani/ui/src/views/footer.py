@@ -22,13 +22,13 @@ class FooterMarquee(ft.Container):
             testo,
             italic=True,
             size=18,
-            color=ft.Colors.GREY_400,
+            color=ft.Colors.RED_400,
             no_wrap=True,
         )
 
         self.wrapper = ft.Container(
             content=self.testo_ctrl,
-            left=0,
+            left=400,
             top=0,
         )
 
