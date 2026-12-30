@@ -18,7 +18,6 @@ def get_analyzer() -> KeepCalmAnalyzer:
         _analyzer = KeepCalmAnalyzer()
     return _analyzer
 
-
 class TestoIn(BaseModel):
     testo: str
 
