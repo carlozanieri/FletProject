@@ -20,6 +20,7 @@ SLOGAN = (
 )
 
 SLOGAN_BREVE = "Studiare non è un sacrificio, è un privilegio!"
+
 async def main(page: ft.Page):
     page.title = "Associazione Stefano Catani"
     page.data = {}
@@ -214,7 +215,7 @@ async def main(page: ft.Page):
                                     size=22,
                                     weight=ft.FontWeight.BOLD,
                                 ),
-                                ft.Text(SLOGAN_BREVE, italic=True, size=13),
+                                ft.Text(SLOGAN_BREVE, italic=True, size=13, color=ft.Colors.RED_600,),
                             ],
                             spacing=4,
                         ),
