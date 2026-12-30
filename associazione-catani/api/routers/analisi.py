@@ -31,14 +31,14 @@ async def analizza(
     analyzer = get_analyzer()
     result = analyzer.analyze(data.testo)
     return {
-        "communication_risk": result.communication_risk,
-        "risk_level": result.risk_level.value if hasattr(result.risk_level, "value") else str(result.risk_level),
+        "communication_risk": float(result.communication_risk),
+        "risk_level": str(result.risk_level.value) if hasattr(result.risk_level, "value") else str(result.risk_level),
         "tones": [
-            {"label": t.label, "confidence": t.confidence}
+            {"label": str(t.label), "confidence": float(t.confidence)}
             for t in result.tones
         ],
-        "intent": result.intent,
-        "intent_confidence": result.intent_confidence,
-        "needs_attention": result.needs_attention,
-        "explanation": result.explanation,
+        "intent": str(result.intent),
+        "intent_confidence": float(result.intent_confidence),
+        "needs_attention": bool(result.needs_attention),
+        "explanation": str(result.explanation),
     }
