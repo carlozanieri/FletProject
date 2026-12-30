@@ -191,3 +191,11 @@ class APIClient:
         r = await self._client.get("/api/vocimenu")
         r.raise_for_status()
         return r.json()
+
+    async def analizza(self, testo: str) -> dict:
+        r = await self._client.post(
+            "/api/analisi",
+            json={"testo": testo},
+        )
+        r.raise_for_status()
+        return r.json()
