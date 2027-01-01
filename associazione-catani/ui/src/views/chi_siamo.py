@@ -7,26 +7,36 @@ SLOGAN_COMPLETO = (
 )
 
 
-def build_chi_siamo() -> ft.Control:
-    return ft.Column(
-        controls=[
-            ft.Text("Chi siamo", size=22, weight=ft.FontWeight.BOLD),
-            ft.Text(SLOGAN_COMPLETO, italic=True, size=14),
-            ft.Divider(),
-            ft.Text(
-                "L'Associazione Stefano Catani nasce per promuovere lo studio delle "
-                "discipline scientifiche tra gli studenti, valorizzando il metodo "
-                "scientifico come strumento di comprensione del mondo e di crescita "
-                "personale e civile.",
-                size=14,
+def build_chi_siamo_dialog(page: ft.Page) -> ft.AlertDialog:
+    return ft.AlertDialog(
+        modal=True,
+        title=ft.Text("Chi siamo"),
+        content=ft.Container(
+            content=ft.Column(
+                controls=[
+                    ft.Text(SLOGAN_COMPLETO, italic=True, size=14),
+                    ft.Divider(),
+                    ft.Text(
+                        "L'Associazione Stefano Catani nasce per promuovere lo studio "
+                        "delle discipline scientifiche tra gli studenti, valorizzando il "
+                        "metodo scientifico come strumento di comprensione del mondo e "
+                        "di crescita personale e civile.",
+                        size=14,
+                    ),
+                    ft.Text(
+                        "La piattaforma è uno spazio per studenti, insegnanti e tutor: "
+                        "blog, tutorial e contenuti costruiti insieme. I contenuti sono "
+                        "anonimi: conta cosa scrivi, non chi lo scrive.",
+                        size=14,
+                    ),
+                ],
+                spacing=12,
+                tight=True,
+                scroll=ft.ScrollMode.AUTO,
             ),
-            ft.Text(
-                "La piattaforma è uno spazio per studenti, insegnanti e tutor: blog, "
-                "tutorial e contenuti costruiti insieme. I contenuti sono anonimi: "
-                "conta cosa scrivi, non chi lo scrive.",
-                size=14,
-            ),
+            width=500,
+        ),
+        actions=[
+            ft.TextButton("Chiudi", on_click=lambda e: page.pop_dialog()),
         ],
-        spacing=12,
-        scroll=ft.ScrollMode.AUTO,
     )

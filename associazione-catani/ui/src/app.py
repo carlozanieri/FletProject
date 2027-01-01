@@ -11,7 +11,7 @@ from views.moderazione import build_moderazione_dialog
 from views.gestisci_tutorial import build_gestisci_tutorial_dialog
 from views.gestisci_utenti import build_gestisci_utenti_dialog
 from views.footer import build_footer
-
+from views.chi_siamo import build_chi_siamo_dialog
 API_BASE = "https://stefanocatani.it"
 
 SLOGAN = (
@@ -58,6 +58,8 @@ async def main(page: ft.Page):
             return handle_scrivi
         if azione == "logout":
             return handle_logout
+        if azione == "chi_siamo":
+            return handle_chi_siamo       
         return None
 
     def aggiorna_header():
@@ -196,6 +198,9 @@ async def main(page: ft.Page):
                 page, api, on_success=ricarica_tabs_dopo_approvazione
             )
         )
+
+    async def handle_chi_siamo(e):
+        page.show_dialog(build_chi_siamo_dialog(page))
 
     async def apri_link(url: str):
         await ft.UrlLauncher().launch_url(url)
